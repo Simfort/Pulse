@@ -29,6 +29,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	siteId, err := h.service.CreateSite(data)
+
 	if err != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		utils.Error(w, err, "DB_ERROR")

@@ -13,12 +13,18 @@ func (r *Repository) GetAllSites(data Filters) ([]monitors.Site, error) {
 	LIMIT ?
 	OFFSET ?
 	`
+
 	queryRows, err := r.db.Query(query, data.Limit, data.Offset)
+
 	if err != nil {
 		return nil, err
+
 	}
+
 	defer queryRows.Close()
+
 	sites := []monitors.Site{}
+
 	for queryRows.Next() {
 		var site monitors.Site
 
@@ -28,8 +34,10 @@ func (r *Repository) GetAllSites(data Filters) ([]monitors.Site, error) {
 
 		sites = append(sites, site)
 	}
+
 	if err := queryRows.Err(); err != nil {
 		return nil, err
+
 	}
 	return sites, nil
 }

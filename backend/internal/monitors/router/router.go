@@ -12,9 +12,11 @@ func Router(db *sql.DB) *http.ServeMux {
 	repository := repository.NewRepository(db)
 	service := service.NewService(repository)
 	handler := handlers.NewHandler(service)
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("POST /", handler.Create)
 	mux.HandleFunc("GET /", handler.GetAll)
+
 	return mux
 }

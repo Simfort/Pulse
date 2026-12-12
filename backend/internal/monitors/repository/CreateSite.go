@@ -13,9 +13,12 @@ func (r *Repository) CreateSite(data CreateSiteData) (int, error) {
 	`
 
 	var id int
+
 	err := r.db.QueryRow(query, data.Title, data.Url).Scan(&id)
+
 	if err != nil {
 		return -1, err
 	}
+
 	return id, nil
 }
