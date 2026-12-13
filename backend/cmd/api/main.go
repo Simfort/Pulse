@@ -15,6 +15,7 @@ func main() {
 		log.Fatal(err)
 		return
 	}
+
 	if err != nil {
 		log.Fatal(err)
 		return
