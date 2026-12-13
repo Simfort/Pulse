@@ -12,7 +12,7 @@ import (
 type Filters = service.Filters
 
 type ResponseSuccessGetAll struct {
-	Message string          `json:"Message"`
+	Message string          `json:"message"`
 	Data    []monitors.Site `json:"data"`
 }
 
@@ -43,5 +43,5 @@ func (h *Handler) GetAll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	json.NewEncoder(w).Encode(ResponseSuccessGetAll{Message: "Success Created", Data: sites})
+	json.NewEncoder(w).Encode(ResponseSuccessGetAll{Message: "Success Found", Data: sites})
 }

@@ -6,6 +6,7 @@ import (
 	"pulse/internal/database"
 	"pulse/internal/monitors"
 	"pulse/internal/monitors/router"
+	"pulse/internal/shared"
 )
 
 func main() {
@@ -23,7 +24,11 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	mux.Handle("/monitors/", http.StripPrefix("/monitors", router.Router(db)))
+	monitorsRouter := router.Router(db)
 
-	http.ListenAndServe(":3000", mux)
+	mux.Handle("/monitors/", http.StripPrefix("/monitors", monitorsRouter))
+
+	handler := shared.CORS(mux)
+
+	log.Fatal(http.ListenAndServe(":3000", handler))
 }
