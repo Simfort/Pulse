@@ -18,6 +18,7 @@ func Router(db *sql.DB) *http.ServeMux {
 	mux.HandleFunc("POST /", handler.Create)
 	mux.HandleFunc("GET /", handler.GetAll)
 	mux.HandleFunc("GET /{id}", handler.Get)
+	mux.HandleFunc("DELETE /{id}", handler.Delete)
 
 	return mux
 }
