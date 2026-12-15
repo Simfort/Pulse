@@ -21,6 +21,7 @@ func Router(db *sql.DB) *http.ServeMux {
 	mux.HandleFunc("DELETE /{id}", handler.Delete)
 
 	mux.HandleFunc("GET /history", handler.GetHistories)
+	mux.HandleFunc("GET /history/{id}", handler.GetHistory)
 
 	return mux
 }
