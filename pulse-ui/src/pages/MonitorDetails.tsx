@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "react-router";
 import {
@@ -13,24 +13,18 @@ import {
 } from "lucide-react";
 
 import { monitorsApi } from "../features/monitors/api/monitors";
+import { useMonitorHistory } from "../features/monitors/hooks/useMonitorHistory";
 import { MetricCard } from "../features/monitors/components/MetricCard";
 import { MonitorResponseChart } from "../features/monitors/components/MonitorResponseChart";
 import { MonitorInformation } from "../features/monitors/components/MonitorInformation";
-
-interface CheckPoint {
-  checkedAt: string;
-  time: string;
-  latency: number;
-  statusCode: number;
-}
 
 export function MonitorDetails() {
   const { id } = useParams();
   const monitorId = Number(id);
 
   const [isAutoRefresh, setIsAutoRefresh] = useState(true);
-  const [history, setHistory] = useState<CheckPoint[]>([]);
 
+  // Monitor information
   const {
     data,
     isLoading,
@@ -38,7 +32,6 @@ export function MonitorDetails() {
     error,
     refetch,
     isFetching,
-    dataUpdatedAt,
   } = useQuery({
     queryKey: ["monitor", monitorId],
     queryFn: () => monitorsApi.getById(monitorId),
@@ -50,43 +43,47 @@ export function MonitorDetails() {
   const monitor = data?.data?.monitor;
   const site = data?.data?.site;
 
-  useEffect(() => {
-    if (!monitor || !dataUpdatedAt) return;
+  // Monitor history
+  const {
+    data: historyData,
+    isLoading: isHistoryLoading,
+    isError: isHistoryError,
+  } = useMonitorHistory(
+    monitorId,
+    Number.isInteger(monitorId) && monitorId > 0,
+    isAutoRefresh ? 30_000 : false
+  );
 
-    const timer = setTimeout(() => {
-      setHistory((previous) => {
-        if (previous.at(-1)?.checkedAt === monitor.start_time) {
-          return previous;
-        }
+  const history = historyData?.data ?? [];
 
-        const point: CheckPoint = {
-          checkedAt: monitor.start_time,
-          time: new Date(monitor.start_time).toLocaleTimeString(),
-          latency: monitor.latency,
-          statusCode: monitor.status_code,
-        };
-
-        return [...previous, point].slice(-60);
-      });
-    }, 0);
-
-    return () => clearTimeout(timer);
-  }, [monitor, dataUpdatedAt]);
-
+  // Invalid ID
   if (!Number.isInteger(monitorId) || monitorId <= 0) {
-    return <div className="text-red-400">Invalid monitor ID.</div>;
+    return (
+      <div className="text-red-400">
+        Invalid monitor ID.
+      </div>
+    );
   }
 
+  // Loading
   if (isLoading) {
-    return <div className="text-[#A49B8F]">Loading monitor...</div>;
+    return (
+      <div className="text-[#A49B8F]">
+        Loading monitor...
+      </div>
+    );
   }
 
+  // Error
   if (isError && !data) {
     return (
       <div className="space-y-4">
         <p className="text-red-400">
-          {error instanceof Error ? error.message : "Failed to load monitor"}
+          {error instanceof Error
+            ? error.message
+            : "Failed to load monitor"}
         </p>
+
         <button
           onClick={() => refetch()}
           className="rounded-lg bg-[#D5A15C] px-4 py-2 text-[#191816]"
@@ -100,10 +97,13 @@ export function MonitorDetails() {
   if (!site || !monitor) return null;
 
   const isUp =
-    monitor.status_code >= 200 && monitor.status_code < 400;
+    monitor.status_code >= 200 &&
+    monitor.status_code < 400;
 
   return (
     <div className="space-y-8">
+
+      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-3">
           <Link
@@ -131,6 +131,7 @@ export function MonitorDetails() {
           </div>
         </div>
 
+        {/* Actions */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsAutoRefresh((prev) => !prev)}
@@ -150,7 +151,9 @@ export function MonitorDetails() {
           </button>
 
           <button
-            onClick={() => refetch()}
+            onClick={() => {
+              refetch();
+            }}
             disabled={isFetching}
             className="flex items-center gap-2 rounded-lg bg-[#D5A15C] px-4 py-2 text-sm font-medium text-[#191816] transition hover:bg-[#E2B574] disabled:opacity-50"
           >
@@ -163,6 +166,7 @@ export function MonitorDetails() {
         </div>
       </div>
 
+      {/* Status */}
       <div className="flex flex-wrap items-center gap-3">
         <div
           className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-sm ${
@@ -171,17 +175,23 @@ export function MonitorDetails() {
               : "bg-[#C9786D]/10 text-[#C9786D]"
           }`}
         >
-          {isUp ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
+          {isUp ? (
+            <CheckCircle2 size={16} />
+          ) : (
+            <XCircle size={16} />
+          )}
+
           {isUp ? "Operational" : "Unavailable"}
         </div>
 
         <span className="text-sm text-[#716B63]">
           {isAutoRefresh
-            ? "Automatic checks every 30 seconds"
-            : "Automatic checks paused"}
+            ? "Automatic refresh every 30 seconds"
+            : "Automatic refresh paused"}
         </span>
       </div>
 
+      {/* Latest check */}
       <section className="space-y-4">
         <h2 className="text-lg font-semibold text-[#EAE4DA]">
           Latest check
@@ -218,9 +228,37 @@ export function MonitorDetails() {
         </div>
       </section>
 
-      <MonitorResponseChart data={history} />
+      {/* History chart */}
+      <section className="space-y-3">
+        {isHistoryError && (
+          <p className="text-sm text-red-400">
+            Failed to load monitor history.
+          </p>
+        )}
 
-      <MonitorInformation site={site} monitor={monitor} />
+        <MonitorResponseChart
+          data={history.map((item) => ({
+            checkedAt: item.created_at,
+            time: new Date(item.created_at).toLocaleTimeString(),
+            latency: item.latency,
+            statusCode: item.status_code,
+          }))}
+          isLoading={isHistoryLoading}
+          isError={isHistoryError}
+        />
+
+        {!isHistoryLoading && history.length === 0 && !isHistoryError && (
+          <p className="text-sm text-[#A49B8F]">
+            No monitoring history yet.
+          </p>
+        )}
+      </section>
+
+      {/* Monitor information */}
+      <MonitorInformation
+        site={site}
+        monitor={monitor}
+      />
     </div>
   );
 }

@@ -101,7 +101,7 @@ export function Monitors() {
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-7">
+    <div className="mx-auto max-w-350 space-y-7">
       {/* Header */}
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>

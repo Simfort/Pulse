@@ -30,3 +30,18 @@ export interface MonitorDetailsResponse {
   error?: string;
   data: MonitorDetails;
 }
+
+export interface HistoryMonitor {
+  id: number;
+  site_id: number;
+  latency: number;
+  bytes_length: number;
+  status_code: number;
+  is_up: boolean;
+  created_at: string;
+}
+
+export interface HistoryResponse {
+  message: string;
+  data: HistoryMonitor[];
+}

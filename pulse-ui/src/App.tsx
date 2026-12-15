@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router";
 
 import { AppLayout } from "./components/layout/AppLayout";
-import { Overview } from "./pages/Overview";
+import { Overview } from "./pages/Overview/Overview";
 import { Monitors } from "./pages/Monitors";
 import { MonitorDetails } from "./pages/MonitorDetails";
 
