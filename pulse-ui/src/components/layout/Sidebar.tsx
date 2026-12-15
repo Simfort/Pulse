@@ -28,7 +28,7 @@ export function Sidebar() {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden h-screen w-60 shrink-0 flex-col border-r border-[#37332E] bg-[#191816] px-4 py-5 md:flex lg:w-60">
+      <aside className="hidden h-screen sticky top-0 w-60 shrink-0 flex-col border-r border-[#37332E] bg-[#191816] px-4 py-5 md:flex lg:w-60">
         <div className="mb-10 flex items-center gap-3 px-2">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#D5A15C]">
             <Activity size={21} className="text-[#191816]" />
