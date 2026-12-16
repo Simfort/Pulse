@@ -2,7 +2,7 @@ package repository
 
 import "pulse/internal/monitors"
 
-func (r *Repository) GetHistories(data Filters) ([]monitors.HistoryMonitor, error) {
+func (r *SQLiteRepository) GetHistories(data monitors.Filters) ([]monitors.HistoryMonitor, error) {
 	query := `SELECT * FROM monitor_checks
 	LIMIT ?
 	OFFSET ?`

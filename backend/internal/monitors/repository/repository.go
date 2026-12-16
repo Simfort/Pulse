@@ -2,10 +2,10 @@ package repository
 
 import "database/sql"
 
-type Repository struct {
+type SQLiteRepository struct {
 	db *sql.DB
 }
 
-func NewRepository(db *sql.DB) *Repository {
-	return &Repository{db}
+func NewSQLiteRepository(db *sql.DB) *SQLiteRepository {
+	return &SQLiteRepository{db}
 }

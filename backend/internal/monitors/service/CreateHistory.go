@@ -1,9 +1,9 @@
 package service
 
-import "pulse/internal/monitors/repository"
+import (
+	"pulse/internal/monitors"
+)
 
-type CreateHistoryData = repository.CreateHistoryData
-
-func (s *Service) CreateHistory(data CreateHistoryData) (int, error) {
+func (s *Service) CreateHistory(data monitors.HistoryMonitor) (int, error) {
 	return s.repo.CreateHistory(data)
 }

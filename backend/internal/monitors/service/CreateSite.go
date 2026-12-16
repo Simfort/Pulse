@@ -1,9 +1,7 @@
 package service
 
-import "pulse/internal/monitors/repository"
+import "pulse/internal/monitors"
 
-type CreateSiteData = repository.CreateSiteData
-
-func (s *Service) CreateSite(data CreateSiteData) (int, error) {
+func (s *Service) CreateSite(data monitors.Site) (int, error) {
 	return s.repo.CreateSite(data)
 }

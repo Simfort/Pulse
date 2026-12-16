@@ -12,8 +12,6 @@ import (
 	"strconv"
 )
 
-type CreateHistoryData = service.CreateHistoryData
-
 type ResponseSuccessDataGet struct {
 	Site    monitors.Site       `json:"site"`
 	Monitor service.MonitorData `json:"monitor"`
@@ -61,7 +59,7 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 
 	if errMonitor != nil {
 
-		h.service.CreateHistory(CreateHistoryData{
+		h.service.CreateHistory(monitors.HistoryMonitor{
 			Latency:     monitorData.Latency,
 			IsUp:        false,
 			SiteId:      site.Id,
@@ -75,7 +73,7 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.service.CreateHistory(CreateHistoryData{
+	h.service.CreateHistory(monitors.HistoryMonitor{
 		Latency:     monitorData.Latency,
 		IsUp:        monitorData.StatusCode < 400,
 		SiteId:      site.Id,

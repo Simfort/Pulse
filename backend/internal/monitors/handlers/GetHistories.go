@@ -30,7 +30,7 @@ func (h *Handler) GetHistories(w http.ResponseWriter, r *http.Request) {
 		offset = 0
 	}
 
-	filters := Filters{Limit: limit, Offset: offset}
+	filters := monitors.Filters{Limit: limit, Offset: offset}
 
 	histories, err := h.service.GetHistories(filters)
 

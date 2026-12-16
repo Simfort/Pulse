@@ -9,7 +9,7 @@ import (
 )
 
 func Router(db *sql.DB) *http.ServeMux {
-	repository := repository.NewRepository(db)
+	repository := repository.NewSQLiteRepository(db)
 	service := service.NewService(repository)
 	handler := handlers.NewHandler(service)
 

@@ -13,7 +13,7 @@ import (
 func writeHistory(site monitors.Site, s *service.Service) (int, error) {
 	data, checkErr := s.GetMonitorData(&shared.Client, site.Url)
 
-	id, saveErr := s.CreateHistory(service.CreateHistoryData{
+	id, saveErr := s.CreateHistory(monitors.HistoryMonitor{
 		Latency:     data.Latency,
 		BytesLength: data.BytesLength,
 		StatusCode:  data.StatusCode,
@@ -29,9 +29,10 @@ func writeHistory(site monitors.Site, s *service.Service) (int, error) {
 }
 
 func checkAll(db *sql.DB) {
-	repo := repository.NewRepository(db)
+	repo := repository.NewSQLiteRepository(db)
 	s := service.NewService(repo)
-	sites, err := s.GetAllSites(repository.Filters{Limit: 100, Offset: 0})
+	sites, err := s.GetAllSites(monitors.Filters{Limit: 100, Offset: 0})
+
 	if err != nil {
 		fmt.Println(err)
 		return

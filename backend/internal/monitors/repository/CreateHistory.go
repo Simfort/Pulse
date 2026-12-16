@@ -1,14 +1,8 @@
 package repository
 
-type CreateHistoryData struct {
-	SiteId      int     `json:"site_id"`
-	Latency     float64 `json:"latency"`
-	BytesLength int64   `json:"bytes_length"`
-	StatusCode  int     `json:"status_code"`
-	IsUp        bool    `json:"is_up"`
-}
+import "pulse/internal/monitors"
 
-func (r *Repository) CreateHistory(data CreateHistoryData) (int, error) {
+func (r *SQLiteRepository) CreateHistory(data monitors.HistoryMonitor) (int, error) {
 	query := `
 	INSERT INTO monitor_checks (site_id,latency,bytes_length,status_code,is_up)
 	VALUES(?,?,?,?,?)

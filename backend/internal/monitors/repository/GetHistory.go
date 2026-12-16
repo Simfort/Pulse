@@ -8,7 +8,7 @@ import (
 
 var ErrHistoryNotFound = errors.New("history not found")
 
-func (r *Repository) GetHistory(id int) (monitors.HistoryMonitor, error) {
+func (r *SQLiteRepository) GetHistory(id int) (monitors.HistoryMonitor, error) {
 	query := `
 	SELECT *
 	FROM monitor_checks

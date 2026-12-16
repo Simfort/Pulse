@@ -4,12 +4,9 @@ import (
 	"encoding/json"
 	"net/http"
 	"pulse/internal/monitors"
-	"pulse/internal/monitors/service"
 	"pulse/internal/shared/utils"
 	"strconv"
 )
-
-type Filters = service.Filters
 
 type ResponseSuccessGetAll struct {
 	Message string          `json:"message"`
@@ -33,7 +30,7 @@ func (h *Handler) GetAll(w http.ResponseWriter, r *http.Request) {
 		offset = 0
 	}
 
-	filters := Filters{Limit: limit, Offset: offset}
+	filters := monitors.Filters{Limit: limit, Offset: offset}
 
 	sites, err := h.service.GetAllSites(filters)
 

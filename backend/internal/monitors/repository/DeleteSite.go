@@ -7,7 +7,7 @@ import (
 
 var ErrDeletedSite = errors.New("not found site")
 
-func (r *Repository) DeleteSite(id int) (int, error) {
+func (r *SQLiteRepository) DeleteSite(id int) (int, error) {
 	query := `
 	DELETE FROM sites
 	WHERE id = ?
