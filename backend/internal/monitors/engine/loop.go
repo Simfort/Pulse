@@ -7,25 +7,29 @@ import (
 	"pulse/internal/monitors/repository"
 	"pulse/internal/monitors/service"
 	"pulse/internal/shared"
+	"sync"
 	"time"
 )
 
-func writeHistory(site monitors.Site, s *service.Service) (int, error) {
-	data, checkErr := s.GetMonitorData(&shared.Client, site.Url)
+func writeHistory(siteChan chan monitors.Site, s *service.Service, wg *sync.WaitGroup) {
 
-	id, saveErr := s.CreateHistory(monitors.HistoryMonitor{
-		Latency:     data.Latency,
-		BytesLength: data.BytesLength,
-		StatusCode:  data.StatusCode,
-		IsUp:        checkErr == nil && data.StatusCode < 400,
-		SiteId:      site.Id,
-	})
+	defer wg.Done()
 
-	if saveErr != nil {
-		return id, saveErr
+	for site := range siteChan {
+		data, checkErr := s.GetMonitorData(&shared.Client, site.Url)
+
+		id, saveErr := s.CreateHistory(monitors.HistoryMonitor{
+			Latency:     data.Latency,
+			BytesLength: data.BytesLength,
+			StatusCode:  data.StatusCode,
+			IsUp:        checkErr == nil && data.StatusCode < 400,
+			SiteId:      site.Id,
+		})
+		if saveErr != nil {
+			fmt.Printf("Error: %v in id %v \n", saveErr, id)
+		}
 	}
 
-	return id, checkErr
 }
 
 func checkAll(db *sql.DB) {
@@ -37,12 +41,23 @@ func checkAll(db *sql.DB) {
 		fmt.Println(err)
 		return
 	}
-	for _, site := range sites {
-		_, err := writeHistory(site, s)
-		if err != nil {
-			fmt.Println(err)
-		}
+
+	var wg sync.WaitGroup
+
+	sitesChan := make(chan monitors.Site)
+	workersCount := 5
+
+	for range workersCount {
+		wg.Add(1)
+		go writeHistory(sitesChan, s, &wg)
 	}
+
+	for _, site := range sites {
+		sitesChan <- site
+	}
+
+	close(sitesChan)
+	wg.Wait()
 }
 
 func Loop(db *sql.DB) {
