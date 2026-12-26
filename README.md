@@ -19,7 +19,7 @@ A minimal website monitoring application built with Go, React, TypeScript, and S
 ## Getting Started
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Simfort/Pulse.git
 cd Pulse
 ```
 
