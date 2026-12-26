@@ -2,12 +2,7 @@ package repository
 
 import "pulse/internal/monitors"
 
-type Filters struct {
-	Limit  int
-	Offset int
-}
-
-func (r *Repository) GetAllSites(data Filters) ([]monitors.Site, error) {
+func (r *SQLiteRepository) GetAllSites(data monitors.Filters) ([]monitors.Site, error) {
 	query := `
 	SELECT * FROM sites
 	LIMIT ?

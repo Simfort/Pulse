@@ -1,11 +1,8 @@
 package repository
 
-type CreateSiteData struct {
-	Title string
-	Url   string
-}
+import "pulse/internal/monitors"
 
-func (r *Repository) CreateSite(data CreateSiteData) (int, error) {
+func (r *SQLiteRepository) CreateSite(data monitors.Site) (int, error) {
 	query := `
 	INSERT INTO sites (title,url)
 	VALUES (?,?)

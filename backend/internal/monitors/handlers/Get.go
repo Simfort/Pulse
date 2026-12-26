@@ -58,11 +58,27 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	responseData := ResponseSuccessDataGet{Site: site, Monitor: monitorData}
 
 	if errMonitor != nil {
+
+		h.service.CreateHistory(monitors.HistoryMonitor{
+			Latency:     monitorData.Latency,
+			IsUp:        false,
+			SiteId:      site.Id,
+			BytesLength: monitorData.BytesLength,
+			StatusCode:  monitorData.StatusCode,
+		})
 		w.WriteHeader(http.StatusBadGateway)
+
 		responseError := ResponseErrorGet{Error: errMonitor.Error(), Data: responseData}
 		json.NewEncoder(w).Encode(responseError)
 		return
 	}
+
+	h.service.CreateHistory(monitors.HistoryMonitor{
+		Latency:     monitorData.Latency,
+		IsUp:        monitorData.StatusCode < 400,
+		SiteId:      site.Id,
+		BytesLength: monitorData.BytesLength,
+		StatusCode:  monitorData.StatusCode})
 
 	response := ResponseSuccessGet{
 		Message: "Success Found",

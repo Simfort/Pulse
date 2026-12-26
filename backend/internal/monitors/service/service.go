@@ -1,11 +1,13 @@
 package service
 
-import "pulse/internal/monitors/repository"
+import (
+	"pulse/internal/monitors"
+)
 
 type Service struct {
-	repo *repository.Repository
+	repo monitors.MonitorRepository
 }
 
-func NewService(repo *repository.Repository) *Service {
+func NewService(repo monitors.MonitorRepository) *Service {
 	return &Service{repo}
 }

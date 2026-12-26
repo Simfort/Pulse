@@ -8,7 +8,7 @@ import (
 
 var ErrSiteNotFound = errors.New("site not found")
 
-func (r *Repository) GetSite(id int) (monitors.Site, error) {
+func (r *SQLiteRepository) GetSite(id int) (monitors.Site, error) {
 	query := `
 		SELECT id, title, url, created_at
 		FROM sites

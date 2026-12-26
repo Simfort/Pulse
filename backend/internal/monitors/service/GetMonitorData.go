@@ -23,12 +23,10 @@ func (s *Service) GetMonitorData(client *http.Client, url string) (MonitorData, 
 
 	resp, err := client.Get(url)
 
-	result.StatusCode = resp.StatusCode
-
 	if err != nil {
 		return result, err
 	}
-
+	result.StatusCode = resp.StatusCode
 	defer resp.Body.Close()
 
 	latency := time.Since(start)

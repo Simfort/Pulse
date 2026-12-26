@@ -9,7 +9,7 @@ import (
 )
 
 func Router(db *sql.DB) *http.ServeMux {
-	repository := repository.NewRepository(db)
+	repository := repository.NewSQLiteRepository(db)
 	service := service.NewService(repository)
 	handler := handlers.NewHandler(service)
 
@@ -19,6 +19,9 @@ func Router(db *sql.DB) *http.ServeMux {
 	mux.HandleFunc("GET /", handler.GetAll)
 	mux.HandleFunc("GET /{id}", handler.Get)
 	mux.HandleFunc("DELETE /{id}", handler.Delete)
+
+	mux.HandleFunc("GET /history", handler.GetHistories)
+	mux.HandleFunc("GET /history/{id}", handler.GetHistory)
 
 	return mux
 }

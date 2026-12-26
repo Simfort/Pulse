@@ -3,11 +3,9 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
-	"pulse/internal/monitors/service"
+	"pulse/internal/monitors"
 	"pulse/internal/shared/utils"
 )
-
-type CreateData = service.CreateSiteData
 
 type ResponseSuccessDataCreate struct {
 	Id int `json:"id"`
@@ -20,7 +18,7 @@ type ResponseSuccessCreate struct {
 
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	w.Header().Add("Content-Type", "application/json")
-	var data CreateData
+	var data monitors.Site
 
 	if err := json.NewDecoder(r.Body).Decode(&data); err != nil {
 		w.WriteHeader(http.StatusBadRequest)
