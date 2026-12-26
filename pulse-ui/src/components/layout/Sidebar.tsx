@@ -2,8 +2,7 @@
 import {
   LayoutDashboard,
   Globe,
-  ChartNoAxesCombined,
-  AlertTriangle,
+
   Settings,
   Activity,
 } from "lucide-react";
@@ -12,9 +11,7 @@ import { NavLink } from "react-router";
 
 const navigation = [
   { name: "Overview", path: "/", icon: LayoutDashboard },
-  { name: "Monitors", path: "/monitors", icon: Globe },
-  { name: "Analytics", path: "/analytics", icon: ChartNoAxesCombined },
-  { name: "Incidents", path: "/incidents", icon: AlertTriangle },
+  { name: "Monitors", path: "/monitors", icon: Globe }
 ];
 
 export function Sidebar() {
