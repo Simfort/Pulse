@@ -1,10 +1,17 @@
+
 import { Clock, Timer } from "lucide-react";
+
+import { CHECK_INTERVAL_OPTIONS, REQUEST_TIMEOUT_OPTIONS } from "../../../features/settings/types";
+import { useMonitoringSettings } from "../../../features/monitors/hooks/useMonitoringSettings";
 
 interface SettingRowProps {
   icon: React.ElementType;
   title: string;
   description: string;
-  value: string;
+  value: number;
+  options: number[];
+  unit: string;
+  onChange: (value: number) => void;
 }
 
 function SettingRow({
@@ -12,6 +19,9 @@ function SettingRow({
   title,
   description,
   value,
+  options,
+  unit,
+  onChange,
 }: SettingRowProps) {
   return (
     <div className="flex items-center justify-between gap-4 p-4">
@@ -28,14 +38,24 @@ function SettingRow({
         </div>
       </div>
 
-      <span className="shrink-0 rounded-md border border-[#37332E] px-3 py-1.5 text-xs text-[#A49B8F]">
-        {value}
-      </span>
+      <select
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="shrink-0 rounded-md border border-[#37332E] bg-[#2C2925] px-3 py-1.5 text-xs text-[#A49B8F] outline-none focus:border-[#D5A15C]"
+      >
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option} {unit}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }
 
 export function MonitoringSettings() {
+  const { settings, updateSettings } = useMonitoringSettings();
+
   return (
     <section className="rounded-xl border border-[#37332E] bg-[#22201D]">
       <div className="border-b border-[#37332E] p-4">
@@ -49,15 +69,25 @@ export function MonitoringSettings() {
         <SettingRow
           icon={Clock}
           title="Check interval"
-          description="Time between consecutive monitoring cycles"
-          value="60 seconds"
+          description="Time between consecutive data refreshes"
+          value={settings.checkInterval}
+          options={CHECK_INTERVAL_OPTIONS}
+          unit="seconds"
+          onChange={(value) =>
+            updateSettings({ checkInterval: value })
+          }
         />
 
         <SettingRow
           icon={Timer}
           title="Request timeout"
           description="Maximum duration of an HTTP request"
-          value="10 seconds"
+          value={settings.requestTimeout}
+          options={REQUEST_TIMEOUT_OPTIONS}
+          unit="seconds"
+          onChange={(value) =>
+            updateSettings({ requestTimeout: value })
+          }
         />
       </div>
     </section>

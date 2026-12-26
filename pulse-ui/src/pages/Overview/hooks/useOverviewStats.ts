@@ -4,12 +4,7 @@ import { useMonitorHistory } from "../../../features/monitors/hooks/useMonitorHi
 
 export function useOverviewStats() {
   const monitorsQuery = useMonitors();
-
-  const historyQuery = useMonitorHistory(
-    undefined,
-    true,
-    30_000
-  );
+  const historyQuery = useMonitorHistory();
 
   const monitors = monitorsQuery.data?.data ?? [];
   const history = historyQuery.data?.data ?? [];
@@ -26,11 +21,11 @@ export function useOverviewStats() {
     const latestChecks = Array.from(latestBySite.values());
 
     const operational = latestChecks.filter(
-      (check) => check.is_up
+      (check) => check.is_up,
     ).length;
 
     const down = latestChecks.filter(
-      (check) => !check.is_up
+      (check) => !check.is_up,
     ).length;
 
     const averageLatency = history.length
@@ -53,7 +48,7 @@ export function useOverviewStats() {
         latency: check.latency,
         statusCode: check.status_code,
       })),
-    [history]
+    [history],
   );
 
   return {

@@ -1,18 +1,24 @@
-// hooks/useMonitorHistory.ts
 
 import { useQuery } from "@tanstack/react-query";
 import { monitorsApi } from "../api/monitors";
+import { useMonitoringSettings } from "./useMonitoringSettings";
+
 
 export function useMonitorHistory(
   siteId?: number,
   enabled = true,
-  refetchInterval: number | false = false,
 ) {
+  const { settings } = useMonitoringSettings();
+
   return useQuery({
     queryKey: ["monitor-history", siteId ?? "all"],
+
     queryFn: () => monitorsApi.getHistory(siteId),
+
     enabled,
-    refetchInterval,
+
+    refetchInterval: settings.checkInterval * 1000,
+
     refetchIntervalInBackground: false,
   });
 }
